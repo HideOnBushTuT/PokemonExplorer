@@ -7,13 +7,7 @@
 
 import Foundation
 
-struct SearchPokemonSpeciesVariables: Encodable {
-    let name: String
-    let limit: Int
-    let offset: Int
-}
-
-struct GraphQLRequest: Encodable {
+struct GraphQLRequest<Variables: Encodable>: Encodable {
     let query: String
-    let variables: SearchPokemonSpeciesVariables
+    let variables: Variables
 }

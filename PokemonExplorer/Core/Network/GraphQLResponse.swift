@@ -7,8 +7,8 @@
 
 import Foundation
 
-struct GraphQLResponse: Decodable {
-    let data: PokemonSpeciesData?
+struct GraphQLResponse<T: Decodable>: Decodable {
+    let data: T?
     let errors: [GraphQLError]?
 }
 
