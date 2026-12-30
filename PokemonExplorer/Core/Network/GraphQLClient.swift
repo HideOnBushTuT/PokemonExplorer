@@ -60,10 +60,13 @@ struct GraphQLClient {
         let data: Data
         let response: URLResponse
         do {
-            (data, response) = try await URLSession.shared.data(for: request)
+            (data, response) = try await session.data(for: request)
         } catch is CancellationError {
             throw .cancelled
         } catch let error as URLError {
+            guard error.code != .cancelled else {
+                throw .cancelled
+            }
             throw .transport(error)
         } catch {
             throw .unexpected(error)
