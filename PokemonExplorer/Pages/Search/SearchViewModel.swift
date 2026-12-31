@@ -30,11 +30,17 @@ final class SearchViewModel {
             }
         }
     }
+    
+    enum HasMore {
+        case hasMore
+        case loading
+        case empty
+    }
 
     var input = ""
-    private(set) var state: State = .loaded
+    private(set) var state: State = .idle
     private(set) var results: [PokemonSpecies] = []
-    private(set) var hasMore = false
+    private(set) var hasMore: HasMore = .empty
     private let client: GraphQLClient
     private let pageSize = 10
     private var submitteSearchKey = ""
@@ -57,15 +63,34 @@ final class SearchViewModel {
         }
         submitteSearchKey = keywoard
         results.removeAll()
-        hasMore = false
+        hasMore = .hasMore
         loadPage()
     }
 
     func loadMorePokemon() {
-        guard state.isLoaded, hasMore else {
+        guard state.isLoaded, hasMore == .hasMore else {
             return
         }
-        loadPage()
+        hasMore = .loading
+        let variables = SearchPokemonSpeciesVariables(
+            name: "%\(submitteSearchKey)%",
+            limit: pageSize + 1,
+            offset: results.count
+        )
+        let request = GraphQLRequest(query: SearchViewModel.query, variables: variables)
+        Task {
+            try? await Task.sleep(for: .seconds(1))
+            do throws(NetworkError) {
+                
+                let data: PokemonSpeciesData = try await client.execute(request)
+                results.append(contentsOf: data.pokemonspecies.prefix(pageSize))
+                hasMore = data.pokemonspecies.count > pageSize ? .hasMore : .empty
+                state = results.isEmpty ? .empty : .loaded
+            } catch {
+                hasMore = .empty
+                state = .failed(message: error.localizedDescription)
+            }
+        }
     }
 
     private func loadPage() {
@@ -81,7 +106,7 @@ final class SearchViewModel {
             do throws(NetworkError) {
                 let data: PokemonSpeciesData = try await client.execute(request)
                 results.append(contentsOf: data.pokemonspecies.prefix(pageSize))
-                hasMore = data.pokemonspecies.count > pageSize
+                hasMore = data.pokemonspecies.count > pageSize ? .hasMore : .empty
                 state = results.isEmpty ? .empty : .loaded
             } catch {
                 state = .failed(message: error.localizedDescription)

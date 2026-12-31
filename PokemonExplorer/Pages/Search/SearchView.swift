@@ -59,14 +59,21 @@ struct SearchView: View {
                             }
                         }
                     }
-
-                    if viewModel.hasMore {
+                    switch viewModel.hasMore {
+                    case .empty: EmptyView()
+                    case .hasMore:
                         HStack {
                             Spacer()
                             Button("Load More") {
                                 viewModel.loadMorePokemon()
                             }
                             .buttonStyle(.bordered)
+                            Spacer()
+                        }
+                    case .loading:
+                        HStack {
+                            Spacer()
+                            ProgressView()
                             Spacer()
                         }
                     }
