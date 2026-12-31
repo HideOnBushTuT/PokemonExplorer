@@ -25,7 +25,7 @@ struct SearchView: View {
                     .buttonStyle(.bordered)
                     .disabled(!viewModel.canSearch)
             }
-            .padding(.horizontal)
+            .padding()
             switch viewModel.state {
             case .empty:
                 ContentUnavailableView(
@@ -48,16 +48,26 @@ struct SearchView: View {
                 .frame(maxHeight: .infinity)
             case .loaded:
                 List {
-                    ForEach(viewModel.results) { pokemon in
-                        VStack(alignment: .leading) {
-                            Text(pokemon.name)
-                                .font(.headline)
-                            if let captureRate = pokemon.captureRate {
-                                Text("Catpture Rate: \(captureRate)")
-                                    .font(.subheadline)
-                                    .foregroundStyle(.secondary)
+                    ForEach(viewModel.results) { species in
+                        Section {
+                            VStack(alignment: .leading) {
+                                Text(species.name)
+                                    .font(.headline)
+                                if let captureRate = species.captureRate {
+                                    Text("Catpture Rate: \(captureRate)")
+                                        .font(.subheadline)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                            ForEach(species.pokemons) { pokemon in
+                                NavigationLink {
+                                    Text(pokemon.name)
+                                } label: {
+                                    Text(pokemon.name)
+                                }
                             }
                         }
+                        .listRowBackground(backgroundColor(for: species.color?.name))
                     }
                     switch viewModel.hasMore {
                     case .empty: EmptyView()
@@ -78,11 +88,27 @@ struct SearchView: View {
                         }
                     }
                 }
-                .listStyle(.plain)
+                .listStyle(.insetGrouped)
                 .scrollDismissesKeyboard(.immediately)
             }
         }
         .navigationTitle("Pokemon Page")
+    }
+
+    private func backgroundColor(for name: String?) -> Color {
+        switch name {
+        case "black": .black
+        case "blue": .blue
+        case "brown": .brown
+        case "gray": .gray
+        case "green": .green
+        case "pink": .pink
+        case "purple": .purple
+        case "red": .red
+        case "white": .white
+        case "yellow": .yellow
+        default: .secondary
+        }
     }
 }
 

@@ -124,6 +124,19 @@ final class SearchViewModel {
         id
         name
         capture_rate
+        color: pokemoncolor {
+          name
+        }
+        pokemons(order_by: { id: asc }) {
+          id
+          name
+          abilities: pokemonabilities(order_by: { slot: asc }) {
+            ability {
+              id
+              name
+            }
+          }
+        }
       }
     }
     """
