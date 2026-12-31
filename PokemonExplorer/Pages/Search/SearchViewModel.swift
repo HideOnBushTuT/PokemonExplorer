@@ -30,7 +30,7 @@ final class SearchViewModel {
             }
         }
     }
-    
+
     enum HasMore {
         case hasMore
         case loading
@@ -81,7 +81,6 @@ final class SearchViewModel {
         Task {
             try? await Task.sleep(for: .seconds(1))
             do throws(NetworkError) {
-                
                 let data: PokemonSpeciesData = try await client.execute(request)
                 results.append(contentsOf: data.pokemonspecies.prefix(pageSize))
                 hasMore = data.pokemonspecies.count > pageSize ? .hasMore : .empty
