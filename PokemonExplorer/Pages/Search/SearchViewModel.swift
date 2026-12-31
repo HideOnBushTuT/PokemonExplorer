@@ -32,7 +32,7 @@ final class SearchViewModel {
     }
 
     var input = ""
-    private(set) var state: State = .loading
+    private(set) var state: State = .loaded
     private(set) var results: [PokemonSpecies] = []
     private(set) var hasMore = false
     private let client: GraphQLClient
@@ -62,7 +62,7 @@ final class SearchViewModel {
     }
 
     func loadMorePokemon() {
-        guard !state.isLoaded, hasMore else {
+        guard state.isLoaded, hasMore else {
             return
         }
         loadPage()
@@ -80,7 +80,7 @@ final class SearchViewModel {
         Task {
             do throws(NetworkError) {
                 let data: PokemonSpeciesData = try await client.execute(request)
-                results.append(contentsOf: data.pokemonspecies)
+                results.append(contentsOf: data.pokemonspecies.prefix(pageSize))
                 hasMore = data.pokemonspecies.count > pageSize
                 state = results.isEmpty ? .empty : .loaded
             } catch {
