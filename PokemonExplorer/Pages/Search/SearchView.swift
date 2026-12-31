@@ -61,7 +61,7 @@ struct SearchView: View {
                             }
                             ForEach(species.pokemons) { pokemon in
                                 NavigationLink {
-                                    Text(pokemon.name)
+                                    SearchDetailPage(pokemon: pokemon)
                                 } label: {
                                     Text(pokemon.name)
                                 }
