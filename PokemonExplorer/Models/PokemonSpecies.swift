@@ -11,7 +11,7 @@ struct PokemonSpeciesData: Decodable {
     let pokemonspecies: [PokemonSpecies]
 }
 
-struct PokemonSpecies: Decodable {
+struct PokemonSpecies: Decodable, Identifiable {
     let id: Int
     let name: String
     let captureRate: Int?
