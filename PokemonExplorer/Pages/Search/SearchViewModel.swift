@@ -15,6 +15,20 @@ final class SearchViewModel {
         case loaded
         case empty
         case failed(message: String)
+
+        var isLoading: Bool {
+            switch self {
+            case .loading: true
+            default: false
+            }
+        }
+
+        var isLoaded: Bool {
+            switch self {
+            case .loaded: true
+            default: false
+            }
+        }
     }
 
     var input = ""
@@ -33,22 +47,8 @@ final class SearchViewModel {
         input.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    private var isLoading: Bool {
-        switch state {
-        case .loading: true
-        default: false
-        }
-    }
-
-    private var isLoaded: Bool {
-        switch state {
-        case .loaded: true
-        default: false
-        }
-    }
-
     func search() {
-        guard !keywoard.isEmpty && !isLoading else {
+        guard !keywoard.isEmpty && !state.isLoading else {
             return
         }
         submitteSearchKey = keywoard
@@ -58,7 +58,7 @@ final class SearchViewModel {
     }
 
     func loadMorePokemon() {
-        guard isLoaded, hasMore else {
+        guard !state.isLoaded, hasMore else {
             return
         }
         loadPage()
