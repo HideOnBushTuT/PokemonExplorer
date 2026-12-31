@@ -32,7 +32,7 @@ final class SearchViewModel {
     }
 
     var input = ""
-    private(set) var state: State = .idle
+    private(set) var state: State = .loading
     private(set) var results: [PokemonSpecies] = []
     private(set) var hasMore = false
     private let client: GraphQLClient
@@ -47,8 +47,12 @@ final class SearchViewModel {
         input.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    var canSearch: Bool {
+        !keywoard.isEmpty && !state.isLoading
+    }
+
     func search() {
-        guard !keywoard.isEmpty && !state.isLoading else {
+        guard canSearch else {
             return
         }
         submitteSearchKey = keywoard
